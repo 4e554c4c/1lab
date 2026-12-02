@@ -151,7 +151,7 @@ all-one .ascending _ _ _ = j≲j 0≤x
 
 -- a function is 'inert' if it's an equivalence to its defined domain
 is-inert : ∀ {n m} → ⟨ n ⟩→⟨ m ⟩ → Type
-is-inert (sasc f _) = ∀ x → is-contr (fibre f (just x))
+is-inert (sasc f _) = ∀ x → is-contr $ fibre f $ just x
 
 cast-id : ∀ {n m} → n ≡ m → ⟨ n ⟩→⟨ m ⟩
 cast-id p .map k = just $ subst Fin p k 

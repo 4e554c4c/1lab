@@ -1,6 +1,6 @@
 <!--
 ```agda
---{-# OPTIONS --allow-unsolved-metas #-}
+{-# OPTIONS --allow-unsolved-metas #-}
 open import Cat.Instances.Dist
 open import Cat.Displayed.BeckChevalley
 open import Cat.Diagram.Limit.Finite
@@ -140,6 +140,12 @@ record Multicat-over (E : Displayed Dist o ℓ) (lift-inert : Coc.Cocartesian-li
     ≡[]⟨ equiv→unit idx-is-eqv F ⟩
     F
     ∎[]
+
+  ↑!≅id : ∀ {n} (C : Ob[ n ]) →
+    ↑ (λ j → C ![ j ]) ≅↓ C
+  ↑!≅id C = {!!}
+
+  module ↑!≅id {n} C = _≅[_]_ (↑!≅id {n} C)
 
 
 unquoteDecl Multicat-over-pathp = declare-record-path Multicat-over-pathp (quote Multicat-over)

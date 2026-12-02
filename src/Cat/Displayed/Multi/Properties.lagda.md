@@ -13,6 +13,7 @@ open import Cat.Displayed.Base
 open import Cat.Morphism.Class
 open import Cat.Functor.Base
 open import Cat.Functor.Equivalence
+open import Cat.Functor.Adjoint
 open import Cat.Functor.Univalence
 open import Cat.Functor.Naturality
 open import Cat.Instances.Discrete
@@ -189,6 +190,30 @@ module _ (E : Displayed Dist o ℓ) (lift-inert : Coc.Cocartesian-lifts-of E Ine
     ≡[]˘⟨ idr' _ ⟩
     id' M![ k ]
     ∎[]
+
+  vec→hom''
+    : ∀ {n} {A[_] : ∀ j → Ob[ 1 ]} {B[_] : ∀ j → Ob[ 1 ]}
+    → ((i : Fin n) → Hom[ id ] (A[ i ]) (B[ i ])) → Hom[ id ] (↑ A[_]) (↑ B[_])
+  vec→hom'' {A[_] = A[_]} {B[_]} fs = vec→hom' λ j →
+    hom[ idl _ ∙ id2 ] $ ↑!≅vec.from' B[_] j ∘' fs j ∘' ↑!≅vec.to' A[_] j
+
+  bundle-func : ∀ {n} → Functor Cat[  Disc! (Fin n) , Fibre E 1 ] (Fibre E n) 
+  bundle-func {n} .F₀ F =  ↑ λ j → F · j
+  bundle-func {n} .F₁ {F} {G} f =  vec→hom'' λ j → f · j
+  bundle-func {n} .F-id = {!!}
+  bundle-func {n} .F-∘ = {!!}
+
+  private module _ where
+    open _⊣_
+    open _=>_
+    F⊣F⁻¹ : fibre-func ⊣ bundle-func 
+    F⊣F⁻¹ .unit .η x = ↑!≅id.from' x 
+    F⊣F⁻¹ .unit .is-natural = {!!}
+    F⊣F⁻¹ .counit .η C =  Disc-natural λ j → ↑!≅vec.to' (λ k → C · k) j 
+    F⊣F⁻¹ .counit .is-natural = {!↑!≅id !}
+    F⊣F⁻¹ .zig = {!!}
+    F⊣F⁻¹ .zag = {!!}
+
 
 module _ (E : Displayed Dist o ℓ) (lift-inert : Coc.Cocartesian-lifts-of E Inert) (is-cat : is-category-displayed E) (M N : Multicat-over E lift-inert) where
   open DR E

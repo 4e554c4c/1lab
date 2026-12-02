@@ -41,11 +41,10 @@ open make-natural-iso
 
 private variable
   n m l n' m' : Nat
-  t : ⟨ n ⟩→⟨ m ⟩
+  f g t : ⟨ n ⟩→⟨ m ⟩
   ℓ : Level
   A : Type ℓ
   xs : List A
-  x : A
 
 open Vec
 
@@ -93,7 +92,21 @@ private module _ where
 d1≃sublist : {v : Vec A n} → is-equiv (d1→sublist v)
 d1≃sublist = is-iso→is-equiv d1→sublist-is-iso
 
+
 open ⟨_⟩→⟨_⟩
+-- being inert can be checked with ρ
+inert-ρ→inert : (∀ k → is-inert (ρ[ k ] ∘ f)) → is-inert f
+inert-ρ→inert {f = f} inerts k =  Equiv→is-hlevel 0 (Σ-ap-snd λ j → eqv' k j) $ inerts k fzero 
+  where
+    --eqvs : ∀ k → fibre (f .map) (just k) ≃ fibre ((ρ[ k ] ∘ f) .map) (just fzero)
+    --eqvs k =  Σ-ap-snd λ j →  prop-ext! (λ p i → {!!}) {!!}  
+    eqv' : ∀ k j → (f · j ≡ just k) ≃ ((ρ[ k ] ∘ f) · j ≡ just fzero)
+    eqv' k j with f · j
+    ... | nothing = prop-ext! (λ p → absurd $ nothing≠just p) λ q → absurd $ nothing≠just q 
+    ... | just x with x ≡ᵢ? k
+    ... | yes a = prop-ext! (λ p → refl) λ q → ap just $ Id≃path.to a
+    ... | no ¬a = prop-ext! (λ p →  absurd $ ¬a $ Id≃path.from $ just-inj p) λ q → absurd $ nothing≠just q
+
 
 _d+_ : ⟨ n ⟩→⟨ 1 ⟩ → ⟨ n' ⟩→⟨ m ⟩ → ⟨ n + n' ⟩→⟨ suc m ⟩
 (f d+ g) .map k =  [  inject _ <∙> f .map , fsuc <∙> g .map ] $ sum.from k

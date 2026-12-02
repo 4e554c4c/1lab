@@ -58,6 +58,7 @@ module _
   {R : Arrows C ℓr}
   where
   private module C = Cat.Reasoning C
+  open C
   open Factorisation
 ```
 -->
@@ -75,6 +76,7 @@ monic.
     → C.is-monic (f-fac .left)
   factor-monic→left-monic {f = f} f-fac f-monic = C.monic-cancell $
     C.subst-is-monic (f-fac .factors) f-monic
+
 ```
 
 If $f$ is [[epic]] and factors as $f = r \circ l$, then $r$ must also be

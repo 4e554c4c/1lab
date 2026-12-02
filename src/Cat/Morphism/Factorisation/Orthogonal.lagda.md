@@ -4,6 +4,7 @@ open import Cat.Functor.Adjoint.Reflective
 open import Cat.Functor.WideSubcategory
 open import Cat.Morphism.Factorisation
 open import Cat.Morphism.Orthogonal
+open import Cat.Morphism.Duality
 open import Cat.Functor.Adjoint
 open import Cat.Morphism.Class
 open import Cat.Morphism.Lifts
@@ -23,13 +24,7 @@ module Cat.Morphism.Factorisation.Orthogonal where
 
 <!--
 ```agda
-module _
-  {o ℓ ℓl ℓr}
-  (C : Precategory o ℓ)
-  (L : Arrows C ℓl)
-  (R : Arrows C ℓr) where
-  private module C = Cat.Reasoning C
-  open Factorisation
+--module _
 ```
 -->
 
@@ -41,9 +36,19 @@ of morphisms of $C$. First, we package the data of an [[$(L, R)$-factorisation|f
 of a morphism $f : a \to b$.
 
 ```agda
-  record is-ofs : Type (o ⊔ ℓ ⊔ ℓl ⊔ ℓr) where
-    field
-      factor : ∀ {a b} (f : C.Hom a b) → Factorisation C L R f
+record is-ofs 
+  {o ℓ ℓl ℓr}
+  (C : Precategory o ℓ)
+  (L : Arrows C ℓl)
+  (R : Arrows C ℓr) : Type (o ⊔ ℓ ⊔ ℓl ⊔ ℓr) where 
+  private
+    module C = Cat.Reasoning C
+    module R = Arrows R
+    module L = Arrows L
+  open C
+  open Factorisation
+  field
+    factor : ∀ {a b} (f : C.Hom a b) → Factorisation C L R f
 ```
 
 In addition to mandating that every map $f : a \to b$ factors as a map
@@ -57,15 +62,15 @@ the converse is true, too.].
 then $(g \circ f) \in L$, and likewise for $R$.
 
 ```agda
-      is-iso→in-L : ∀ {a b} (f : C.Hom a b) → C.is-invertible f → f ∈ L
-      L-is-stable
-        : ∀ {a b c} (f : C.Hom b c) (g : C.Hom a b) → f ∈ L → g ∈ L
-        → (f C.∘ g) ∈ L
+    is-iso→in-L : ∀ {a b} (f : C.Hom a b) → C.is-invertible f → f ∈ L
+    L-is-stable
+      : ∀ {a b c} (f : C.Hom b c) (g : C.Hom a b) → f ∈ L → g ∈ L
+      → (f C.∘ g) ∈ L
 
-      is-iso→in-R : ∀ {a b} (f : C.Hom a b) → C.is-invertible f → f ∈ R
-      R-is-stable
-        : ∀ {a b c} (f : C.Hom b c) (g : C.Hom a b) → f ∈ R → g ∈ R
-        → (f C.∘ g) ∈ R
+    is-iso→in-R : ∀ {a b} (f : C.Hom a b) → C.is-invertible f → f ∈ R
+    R-is-stable
+      : ∀ {a b c} (f : C.Hom b c) (g : C.Hom a b) → f ∈ R → g ∈ R
+      → (f C.∘ g) ∈ R
 ```
 
 Most importantly, the class $L$ is [[orthogonal|orthogonality]] to $R$, i.e:
@@ -75,7 +80,7 @@ for every $l \in L$ and $r \in R$, we have $l \ortho r$.[^ortho]
 morphisms that is left orthogonal to $R$ and vice-versa for $R$.
 
 ```agda
-      L⊥R : Orthogonal C L R
+    L⊥R : Orthogonal C L R
 ```
 
 The canonical example of an orthogonal factorisation system is the
@@ -90,39 +95,23 @@ system on a [[regular category]].
 <!--
 ```agda
 
-    id∈L : ∀ {x} → C.id {x} ∈ L
-    id∈L = is-iso→in-L C.id C.id-invertible
+  id∈L : ∀ {x} → C.id {x} ∈ L
+  id∈L = is-iso→in-L C.id C.id-invertible
 
-    id∈R : ∀ {x} → C.id {x} ∈ R
-    id∈R = is-iso→in-R C.id C.id-invertible
+  id∈R : ∀ {x} → C.id {x} ∈ R
+  id∈R = is-iso→in-R C.id C.id-invertible
 
-    L-subcat : Wide-subcat C ℓl
-    L-subcat .Wide-subcat.P f = f ∈ L
-    L-subcat .Wide-subcat.P-prop f = hlevel 1
-    L-subcat .Wide-subcat.P-id = id∈L
-    L-subcat .Wide-subcat.P-∘ = L-is-stable _ _
+  L-subcat : Wide-subcat C ℓl
+  L-subcat .Wide-subcat.P f = f ∈ L
+  L-subcat .Wide-subcat.P-prop f = hlevel 1
+  L-subcat .Wide-subcat.P-id = id∈L
+  L-subcat .Wide-subcat.P-∘ = L-is-stable _ _
 
-    R-subcat : Wide-subcat C ℓr
-    R-subcat .Wide-subcat.P f = f ∈ R
-    R-subcat .Wide-subcat.P-prop f = hlevel 1
-    R-subcat .Wide-subcat.P-id = id∈R
-    R-subcat .Wide-subcat.P-∘ = R-is-stable _ _
-```
--->
-
-<!--
-```agda
-module _
-  {o ℓ ℓl ℓr}
-  (C : Precategory o ℓ)
-  (L : Arrows C ℓl)
-  (R : Arrows C ℓr)
-  (fs : is-ofs C L R)
-  where
-
-  private module C = Cat.Reasoning C
-  open is-ofs fs
-  open Factorisation
+  R-subcat : Wide-subcat C ℓr
+  R-subcat .Wide-subcat.P f = f ∈ R
+  R-subcat .Wide-subcat.P-prop f = hlevel 1
+  R-subcat .Wide-subcat.P-id = id∈R
+  R-subcat .Wide-subcat.P-∘ = R-is-stable _ _
 ```
 -->
 
@@ -150,12 +139,12 @@ $l' \ortho r$ to get maps $u, v$ satisfying $ur = r'$, $r'u = r$, $vl =
 l'$, and $l'v = l$.
 
 ```agda
-      upq =
-        L⊥R _ (fa1 .left∈L) _ (fa2 .right∈R) _ _
-          (sym (fa1 .factors) ∙ fa2 .factors) .centre
+    upq =
+      L⊥R _ (fa1 .left∈L) _ (fa2 .right∈R) _ _
+        (sym (fa1 .factors) ∙ fa2 .factors) .centre
 
-      vp'q' = L⊥R _ (fa2 .left∈L) _ (fa1 .right∈R) _ _
-        (sym (fa2 .factors) ∙ fa1 .factors) .centre
+    vp'q' = L⊥R _ (fa2 .left∈L) _ (fa1 .right∈R) _ _
+      (sym (fa2 .factors) ∙ fa1 .factors) .centre
 ```
 
 To show that $u$ and $v$ are inverses, fit first $l$ and $r$ into a
@@ -179,13 +168,13 @@ and since both $vu$ and the identity are in that diagonal, $uv =
 ~~~
 
 ```agda
-      vu=id : upq .fst C.∘ vp'q' .fst ≡ C.id
-      vu=id = ap fst $ is-contr→is-prop
-        (L⊥R _ (fa2 .left∈L) _ (fa2 .right∈R) _ _ refl)
-        ( upq .fst C.∘ vp'q' .fst
-        , C.pullr (vp'q' .snd .fst) ∙ upq .snd .fst
-        , C.pulll (upq .snd .snd) ∙ vp'q' .snd .snd
-        ) (C.id , C.idl _ , C.idr _)
+    vu=id : upq .fst C.∘ vp'q' .fst ≡ C.id
+    vu=id = ap fst $ is-contr→is-prop
+      (L⊥R _ (fa2 .left∈L) _ (fa2 .right∈R) _ _ refl)
+      ( upq .fst C.∘ vp'q' .fst
+      , C.pullr (vp'q' .snd .fst) ∙ upq .snd .fst
+      , C.pulll (upq .snd .snd) ∙ vp'q' .snd .snd
+      ) (C.id , C.idl _ , C.idr _)
 ```
 
 A dual argument works by making a lifting square with $l'$ and $r'$ as
@@ -195,13 +184,13 @@ morphism are a proposition.
 
 <!--
 ```agda
-      uv=id : vp'q' .fst C.∘ upq .fst ≡ C.id
-      uv=id = ap fst $ is-contr→is-prop
-        (L⊥R _ (fa1 .left∈L) _ (fa1 .right∈R) _ _ refl)
-        ( vp'q' .fst C.∘ upq .fst
-        , C.pullr (upq .snd .fst) ∙ vp'q' .snd .fst
-        , C.pulll (vp'q' .snd .snd) ∙ upq .snd .snd
-        ) (C.id , C.idl _ , C.idr _)
+    uv=id : vp'q' .fst C.∘ upq .fst ≡ C.id
+    uv=id = ap fst $ is-contr→is-prop
+      (L⊥R _ (fa1 .left∈L) _ (fa1 .right∈R) _ _ refl)
+      ( vp'q' .fst C.∘ upq .fst
+      , C.pullr (upq .snd .fst) ∙ vp'q' .snd .fst
+      , C.pulll (vp'q' .snd .snd) ∙ upq .snd .snd
+      ) (C.id , C.idl _ , C.idr _)
 ```
 -->
 
@@ -252,15 +241,11 @@ definition, and the other is rather technical. Let's focus on the
 technical one.
 
 ```agda
-  L-is-⊥R
+  ⊥R→L
     : ∀ {a b} (f : C.Hom a b)
-    → (f ∈ L) ≃ (∀ {c d} (m : C.Hom c d) → m ∈ R → Orthogonal C f m)
-  L-is-⊥R f = prop-ext! (λ m f∈L m∈R → to f∈L m m∈R) from where
-    to : ∀ {c d} (m : C.Hom c d) → f ∈ L → m ∈ R → Orthogonal C f m
-    to m f∈L m∈R u v square = L⊥R f f∈L m m∈R u v square
-
-    from : (∀ {c d} (m : C.Hom c d) → m ∈ R → Orthogonal C f m) → f ∈ L
-    from ortho = subst (_∈ L) (sym (fa .factors)) $ L-is-stable _ _ m∈L (fa .left∈L)
+    → Orthogonal C f R
+    → f ∈ L
+  ⊥R→L f ortho = subst (_∈ L) (sym (fa .factors)) $ L-is-stable _ _ m∈L (fa .left∈L)
       where
 ```
 
@@ -287,8 +272,8 @@ and make note of the diagonal filler $g : B \to r(f)$, and that it
 satisfies $gf=e$ and $mg = \id$.
 
 ```agda
-      fa = factor f
-      gpq = ortho (fa .right) (fa .right∈R) (fa .left) C.id (C.idl _ ∙ (fa .factors))
+        fa = factor f
+        gpq = ortho (fa .right) (fa .right∈R) (fa .left) C.id (C.idl _ ∙ (fa .factors))
 ```
 
 We'll show $gr = \id$ by fitting it into a lifting diagram. But
@@ -310,21 +295,137 @@ needed.
 ~~~
 
 ```agda
-      gm=id : gpq .centre .fst C.∘ (fa .right) ≡ C.id
-      gm=id = ap fst $ is-contr→is-prop
-        (L⊥R _ (fa .left∈L) _ (fa .right∈R) _ _ refl)
-        ( _ , C.pullr (sym (fa .factors)) ∙ gpq .centre .snd .fst
-        , C.cancell (gpq .centre .snd .snd)) (C.id , C.idl _ , C.idr _)
+        gm=id : gpq .centre .fst C.∘ (fa .right) ≡ C.id
+        gm=id = ap fst $ is-contr→is-prop
+          (L⊥R _ (fa .left∈L) _ (fa .right∈R) _ _ refl)
+          ( _ , C.pullr (sym (fa .factors)) ∙ gpq .centre .snd .fst
+          , C.cancell (gpq .centre .snd .snd)) (C.id , C.idl _ , C.idr _)
 ```
 
 Think back to the conclusion we wanted to reach: $r$ is in $L$, so since
 $f = r \circ l$ and $R$ is stable, so is $f$!
 
 ```agda
-      m∈L : fa .right ∈ L
-      m∈L = is-iso→in-L (fa .right) $
-        C.make-invertible (gpq .centre .fst) (gpq .centre .snd .snd) gm=id
+        m∈L : fa .right ∈ L
+        m∈L = is-iso→in-L (fa .right) $
+          C.make-invertible (gpq .centre .fst) (gpq .centre .snd .snd) gm=id
 ```
+
+<!--
+```agda
+  left-cancel→⊥R
+    : ∀ {a b c} {f : Hom a b} {g : Hom b c}
+    → (g ∘ f) ∈ L
+    → f ∈ L
+    → Orthogonal C g R
+  left-cancel→⊥R {f = f} {g} gf∈L f∈L m m∈R u v sq = contr sol  λ l → Σ-prop-path! $ is-ctr l where
+    lifting : is-contr $ Lifting C (g ∘ f) m (u ∘ f) v
+    lifting = L⊥R (g ∘ f) gf∈L m m∈R (u ∘ f) v $ extendl sq
+
+    lifting' : is-contr $ Lifting C f m (u ∘ f) (v ∘ g)
+    lifting' = L⊥R f f∈L m m∈R (u ∘ f) (v ∘ g) $  sym (assoc _ _ _) ∙ extendl sq
+
+    open Σ (centre lifting) renaming (fst to w)
+
+    sol : Lifting C g m u v
+    sol .fst = w
+    sol .snd .fst = ap fst $ is-contr→is-prop lifting'
+      (λ where 
+        .fst → w ∘ g
+        .snd .fst → sym (assoc _ _ _) ∙ lifting .centre .snd .fst
+        .snd .snd → pulll $ lifting .centre .snd .snd)
+      λ where 
+        .fst → u
+        .snd .fst → refl
+        .snd .snd → sym sq
+    sol .snd .snd = lifting .centre .snd .snd
+
+    is-ctr : (l : Lifting C g m u v) → w ≡ (l .fst)
+    is-ctr l =  ap fst $ lifting .paths λ where
+      .fst → l .fst
+      .snd .fst → pulll $ l .snd .fst
+      .snd .snd → l .snd .snd
+```
+-->
+
+```agda
+  L-is-⊥R
+    : ∀ {a b} (f : C.Hom a b)
+    → (f ∈ L) ≃ (Orthogonal C f R)
+  L-is-⊥R f = prop-ext! (λ f∈L m m∈R → L⊥R f f∈L m m∈R) (⊥R→L f) 
+
+  L-cancelr
+    : ∀ {a b c} {f : Hom a b} {g : Hom b c}
+    → (g ∘ f) ∈ L
+    → f ∈ L
+    → g ∈ L
+  L-cancelr {f = f} {g} gf∈L f∈L = ⊥R→L g $ left-cancel→⊥R gf∈L f∈L
+```
+
+
+## Duality
+<!--
+```agda
+  private module _ {a b} (f : Hom a b) where
+    module f = Factorisation (factor f)
+    open Factorisation 
+    -- fop = factor op
+    🦊 : Factorisation (C ^op) R.op L.op f
+    🦊 .mid = f.mid
+    🦊 .left = f.right
+    🦊 .right = f.left
+    🦊 .left∈L = f.right∈R
+    🦊 .right∈R = f.left∈L 
+    🦊 .factors = f.factors
+```
+-->
+
+Any OFS $(L, R)$ on $\cC$ gives an OFS $(R, L)$ on $\cC\op$.
+```agda
+  op : is-ofs (C ^op) R.op L.op
+  op = record where
+     factor = 🦊 
+     is-iso→in-L f inv =  is-iso→in-R f $ co-invertible→invertible _ inv 
+     L-is-stable _ _ f∈L g∈L =  R-is-stable _ _ g∈L f∈L
+     is-iso→in-R f inv =  is-ofs.is-iso→in-L f $ co-invertible→invertible _ inv 
+     R-is-stable _ _ f∈L g∈L =  is-ofs.L-is-stable _ _ g∈L f∈L
+     L⊥R f fr g gl u v sq = Equiv→is-hlevel 0 (Σ-ap-snd λ _ → ×-swap) $ L⊥R g gl f fr v u $ sym sq
+```
+
+<!--
+```agda
+module _
+  {o ℓ ℓl ℓr}
+  {C : Precategory o ℓ}
+  {L : Arrows C ℓl} {R : Arrows C ℓr}
+  (ofs : is-ofs C L R) where
+
+  private
+    open module C = Cat.Reasoning C
+    module ofs = is-ofs ofs
+    module ofs^op = is-ofs ofs.op
+    variable
+      a b c : Ob
+```
+-->
+
+This allows us to recover a number of useful results:
+
+```agda
+  R-is-⊥L : (f : C.Hom a b) → (f ∈ R) ≃ (Orthogonal C L f)
+  R-cancell
+    : {f : Hom a b} {g : Hom b c}
+    → (g ∘ f) ∈ R
+    → g ∈ R
+    → f ∈ R
+```
+<!--
+```agda
+  R-is-⊥L f = prop-ext! (λ f∈R g g∈L → ofs.L⊥R g g∈L f f∈R) λ o → ofs^op.⊥R→L f λ g g∈L u v sq →
+    Equiv→is-hlevel 0 (Σ-ap-snd λ _ → ×-swap) $ o g g∈L v u $ sym sq
+  R-cancell = ofs^op.L-cancelr 
+```
+-->
 
 ## Reflecting orthogonal factorisations systems
 

@@ -411,6 +411,10 @@ the base path and for inverting the path to be composed.
   ≡[]˘⟨⟩-syntax : (f' : Hom[ f ] x y) → g' ∫≡ h' → g' ≡[ p ] f' → f' ∫≡ h'
   ≡[]˘⟨⟩-syntax f' q' p' = f' ≡[]⟨ symP p' ⟩ q'
 
+  ≡[-]˘⟨⟩-syntax
+    : (f' : Hom[ f ] x y) (p : g ≡ f) → g' ∫≡ h' → g' ≡[ p ] f' → f' ∫≡ h'
+  ≡[-]˘⟨⟩-syntax f' p q' p' = f' ≡[ sym p ]⟨ symP p' ⟩ q'
+
   syntax ≡[-]⟨⟩-syntax f' p q' p' = f' ≡[ p ]⟨ p' ⟩ q'
 
   _≡[]⟨⟩_ : (f' : Hom[ f ] x y) → f' ∫≡ g' → f' ∫≡ g'
@@ -418,8 +422,9 @@ the base path and for inverting the path to be composed.
 
   syntax ≡[]⟨⟩-syntax f' q' p' = f' ≡[]⟨ p' ⟩ q'
   syntax ≡[]˘⟨⟩-syntax f' q' p' = f' ≡[]˘⟨ p' ⟩ q'
+  syntax ≡[-]˘⟨⟩-syntax f' p q' p' = f' ≡[ p ]˘⟨ p' ⟩ q'
 
-  infixr 2 ≡[-]⟨⟩-syntax ≡[]⟨⟩-syntax ≡[]˘⟨⟩-syntax _≡[]⟨⟩_
+  infixr 2 ≡[-]⟨⟩-syntax ≡[]⟨⟩-syntax ≡[]˘⟨⟩-syntax _≡[]⟨⟩_ ≡[-]˘⟨⟩-syntax
 ```
 
 Finally, for the final step, we must provide a slight variation on the

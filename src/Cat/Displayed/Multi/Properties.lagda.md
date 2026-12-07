@@ -60,8 +60,8 @@ private variable
 
   m n k : Nat
 
-module _ (E : Displayed Dist o ℓ) (lift-inert : Coc.Cocartesian-lifts-of E Inert) (M : Multicat-over E lift-inert) where
-  open Multicat-over M
+module _ (M : Multicat o ℓ) where --  (E : Displayed Dist o ℓ) (lift-inert : Coc.Cocartesian-lifts-of E Inert) (M : Multicat-over E lift-inert) where
+  open Multicat M renaming (disp to E)
 
   open is-identity-system
 
@@ -151,11 +151,10 @@ module _ (E : Displayed Dist o ℓ) (lift-inert : Coc.Cocartesian-lifts-of E Ine
     ∎[]
 
   idextp-comp :
-    {p : id ∘ id ≡ id}
     {A : Ob[ n ]} {B : Ob[ n ]} {C : Ob[ n ]}
     {G : Hom[ id ] A B}
     {F : Hom[ id ] B C}
-    → ∀ k → F !![ k ] ∘' G !![ k ] ≡[ p ] (F ∘' G) !![ k ]
+    → ∀ k → F !![ k ] ∘' G !![ k ] ≡ (F ∘' G) !![ k ]
   idextp-comp {A = A} {B} {C} {G} {F} k = begin[]
     F !![ k ] ∘' G !![ k ]
     ≡[]⟨⟩
@@ -176,7 +175,7 @@ module _ (E : Displayed Dist o ℓ) (lift-inert : Coc.Cocartesian-lifts-of E Ine
         ∎[]
     ⟩
     (lift-ρ.universal' A k (idl _) $ (F ∘' G) M![ k ])
-    ≡[]⟨⟩
+    ≡[ refl ]⟨ {!!} ⟩
     (F ∘' G) !![ k ]
     ∎[]
 
@@ -191,23 +190,59 @@ module _ (E : Displayed Dist o ℓ) (lift-inert : Coc.Cocartesian-lifts-of E Ine
     id' M![ k ]
     ∎[]
 
+  -- basically hom-idextp + idextp-id
+  multi≡id
+    : {A : Ob[ n ]} {F : Hom[ id ] A A}
+    → (∀ k → F !![ k ] ≡ id') → F ≡ id'
+  multi≡id pfs =  hom-idextp  λ k → cast[] $ pfs k ∙[] symP idextp-id
+
   vec→hom''
     : ∀ {n} {A[_] : ∀ j → Ob[ 1 ]} {B[_] : ∀ j → Ob[ 1 ]}
     → ((i : Fin n) → Hom[ id ] (A[ i ]) (B[ i ])) → Hom[ id ] (↑ A[_]) (↑ B[_])
   vec→hom'' {A[_] = A[_]} {B[_]} fs = vec→hom' λ j →
     hom[ idl _ ∙ id2 ] $ ↑!≅vec.from' B[_] j ∘' fs j ∘' ↑!≅vec.to' A[_] j
 
+  vec-idx'' : ∀ {n} {A[_] : ∀ j → Ob[ 1 ]} {B[_] : ∀ j → Ob[ 1 ]}
+    → (fs : (i : Fin n) → Hom[ id ] (A[ i ]) (B[ i ]))
+    → ∀ k → (vec→hom'' fs) !![ k ] ≡ ↑!≅vec.from' B[_] k ∘' fs k ∘' ↑!≅vec.to' A[_] k
+  vec-idx'' = {!!}
+
+  open Inverses[_]
+  ↑!≅id : ∀ {n} (C : Ob[ n ]) →
+    ↑ (C ![_]) ≅↓ C
+  ↑!≅id C .to' = vec→hom' λ k → ↑!≅vec (C ![_]) k .to' 
+  ↑!≅id C .from' = vec→hom' λ k → ↑!≅vec (C ![_]) k .from' 
+  ↑!≅id C .inverses' .invl' = cast[] $ multi≡id λ k → begin[] 
+    (vec→hom' (λ j → ↑!≅vec.to' (_![_] C) j) ∘'
+    vec→hom' (λ j → ↑!≅vec.from' (_![_] C) j)) !![ k ] ≡[]˘⟨ idextp-comp k  ⟩
+    vec→hom' (λ j → ↑!≅vec.to' (_![_] C) j) !![ k ] ∘'
+    vec→hom' (λ j → ↑!≅vec.from' (_![_] C) j) !![ k ]  ≡[]⟨ vec-idx' _ k ⟩∘'⟨ vec-idx' _ k ⟩
+    ↑!≅vec.to' (_![_] C) k ∘' ↑!≅vec.from' (_![_] C) k ≡[]⟨ ↑!≅vec.invl' _ k  ⟩
+    id'                                                ∎[]
+  ↑!≅id C .inverses' .invr' = cast[] $ multi≡id λ k → begin[]
+    (vec→hom' (λ j → ↑!≅vec.from' (_![_] C) j) ∘'
+    vec→hom' (λ j → ↑!≅vec.to' (_![_] C) j)) !![ k ]   ≡[]˘⟨ idextp-comp _ ⟩
+    vec→hom' (λ j → ↑!≅vec.from' (_![_] C) j) !![ k ] ∘'
+    vec→hom' (λ j → ↑!≅vec.to' (_![_] C) j) !![ k ]    ≡[]⟨ vec-idx' _ k ⟩∘'⟨ vec-idx' _ k ⟩
+    ↑!≅vec.from' (_![_] C) k ∘' ↑!≅vec.to' (_![_] C) k ≡[]⟨ ↑!≅vec.invr' _ k ⟩
+    id'                                                ∎[]
+  module ↑!≅id {n} C = _≅[_]_ (↑!≅id {n} C)
+
+  open _=>_
   bundle-func : ∀ {n} → Functor Cat[  Disc! (Fin n) , Fibre E 1 ] (Fibre E n) 
-  bundle-func {n} .F₀ F =  ↑ λ j → F · j
+  bundle-func {n} .F₀ F = ↑ λ j → F · j
   bundle-func {n} .F₁ {F} {G} f =  vec→hom'' λ j → f · j
-  bundle-func {n} .F-id = {!!}
+  bundle-func {n} .F-id {F} = multi≡id λ k → begin[]
+    (vec→hom'' λ j → id') !![ k ]             ≡[]⟨ vec-idx'' _ k ⟩
+    ↑!≅vec.from' _ k ∘' id' ∘' ↑!≅vec.to' _ k ≡[]⟨ {! !} ⟩
+    id'                                       ∎[]
   bundle-func {n} .F-∘ = {!!}
 
   private module _ where
     open _⊣_
     open _=>_
     F⊣F⁻¹ : fibre-func ⊣ bundle-func 
-    F⊣F⁻¹ .unit .η x = ↑!≅id.from' x 
+    F⊣F⁻¹ .unit .η x = ↑!≅id.from' x  
     F⊣F⁻¹ .unit .is-natural = {!!}
     F⊣F⁻¹ .counit .η C =  Disc-natural λ j → ↑!≅vec.to' (λ k → C · k) j 
     F⊣F⁻¹ .counit .is-natural = {!↑!≅id !}
@@ -224,6 +259,7 @@ module _ (E : Displayed Dist o ℓ) (lift-inert : Coc.Cocartesian-lifts-of E Ine
   open DM E
   open _≅[_]_ renaming (from' to f' ; to' to t')
   open M using (Ob ; _![_] ; _M![_] ; _!![_]; module lift-ρ)
+  {-
   Multicat-over-is-prop : M ≡ N
   Multicat-over-is-prop = Multicat-over-pathp (ext λ v → p₁ v) $ funextP' λ {n} → funextP λ C[_] → funextP λ j → N.Cocartesian-morphism-pathp $
     Hom[]-pathp-refll-iso E is-cat (idr _) (da_iso C[_]) (M.cocart-proj.hom' C[_] j) (N.cocart-proj.hom' C[_] j) $ begin[]
@@ -312,4 +348,5 @@ module _ (M N : Multicat o ℓ) (m-cat : is-category-displayed (M .disp)) (m-cat
     (is-prop-i0→pathp (λ _ _ → ext λ _ _ _ → Cocartesian-lift-is-prop _ m-cat _ _ _) _ _)
     (is-prop-i0→pathp (λ _ _ → Multicat-over-is-prop _ _ m-cat _ _) _ _)
 
+-}
 ```

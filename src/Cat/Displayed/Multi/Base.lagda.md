@@ -74,6 +74,7 @@ record Multicat-over (E : Displayed Dist o ℓ) (lift-inert : Coc.Cocartesian-li
     → Hom[ f ] A B → (i : Fin n) → Hom[ ρ[ i ] ∘ f ] A (B ![ i ])
   _M![_] {A = A} {B = B} {f = f} h k = lift-ρ.lifting B k ∘' h
 
+
   -- this transformation should be an equivalence
   field
     idx-is-eqv : ∀ {m n} {A : Ob[ m ]} {B : Ob[ n ]} → {f : ⟨ m ⟩→⟨ n ⟩} → is-equiv (_M![_] {m} {n} {A} {B} {f})
@@ -141,11 +142,9 @@ record Multicat-over (E : Displayed Dist o ℓ) (lift-inert : Coc.Cocartesian-li
     F
     ∎[]
 
-  ↑!≅id : ∀ {n} (C : Ob[ n ]) →
-    ↑ (λ j → C ![ j ]) ≅↓ C
-  ↑!≅id C = {!!}
+  --{-# DISPLAY lift-inert.y' L k = _![_] L k #-}
 
-  module ↑!≅id {n} C = _≅[_]_ (↑!≅id {n} C)
+--Goal: Hom[ Δ-id ] x (↑ (λ k → lift-inert.y' ρ[ k ] ρ-inert x))
 
 
 unquoteDecl Multicat-over-pathp = declare-record-path Multicat-over-pathp (quote Multicat-over)
@@ -157,6 +156,9 @@ record Multicat (o ℓ : Level) : Type (lsuc (o ⊔ ℓ)) where
     is-multi : Multicat-over disp lift-inert
 
   open Multicat-over is-multi public
+
+
+--{-# DISPLAY lift-inert.y' ρ[ k ] ρ-inert L = L ![ k ] #-}
 
 unquoteDecl Multicat-pathp = declare-record-path Multicat-pathp (quote Multicat)
 

@@ -15,6 +15,7 @@ open import Cat.Functor.Base
 open import Cat.Functor.Equivalence
 open import Cat.Functor.Adjoint
 open import Cat.Functor.Univalence
+open import Cat.Displayed.Solver
 open import Cat.Functor.Naturality
 open import Cat.Instances.Discrete
 open import Cat.Displayed.Cocartesian.Identity
@@ -36,7 +37,7 @@ open import Order.Cat
 open import Cat.Displayed.Univalence
 open import Cat.Displayed.Univalence.Reasoning
 
-import Cat.Displayed.IsoFibration
+import Cat.Displayed.Isofibration
 import Cat.Displayed.Reasoning as DR
 import Cat.Displayed.Morphism as DM
 import Cat.Reasoning as CR
@@ -57,7 +58,6 @@ module Cat.Displayed.Multi.Properties where
 ```agda
 private variable
   o ℓ ℓ' : Level
-
   m n k : Nat
 
 module _ (M : Multicat o ℓ) where --  (E : Displayed Dist o ℓ) (lift-inert : Coc.Cocartesian-lifts-of E Inert) (M : Multicat-over E lift-inert) where
@@ -200,12 +200,13 @@ module _ (M : Multicat o ℓ) where --  (E : Displayed Dist o ℓ) (lift-inert :
     : ∀ {n} {A[_] : ∀ j → Ob[ 1 ]} {B[_] : ∀ j → Ob[ 1 ]}
     → ((i : Fin n) → Hom[ id ] (A[ i ]) (B[ i ])) → Hom[ id ] (↑ A[_]) (↑ B[_])
   vec→hom'' {A[_] = A[_]} {B[_]} fs = vec→hom' λ j →
-    hom[ idl _ ∙ id2 ] $ ↑!≅vec.from' B[_] j ∘' fs j ∘' ↑!≅vec.to' A[_] j
+    --hom[ idl _ ∙ id2 ] $
+    ↑!≅vec.from' B[_] j ∘' fs j ∘' ↑!≅vec.to' A[_] j
 
   vec-idx'' : ∀ {n} {A[_] : ∀ j → Ob[ 1 ]} {B[_] : ∀ j → Ob[ 1 ]}
     → (fs : (i : Fin n) → Hom[ id ] (A[ i ]) (B[ i ]))
     → ∀ k → (vec→hom'' fs) !![ k ] ≡ ↑!≅vec.from' B[_] k ∘' fs k ∘' ↑!≅vec.to' A[_] k
-  vec-idx'' = {!!}
+  vec-idx'' fs k = vec-idx' _ k
 
   open Inverses[_]
   ↑!≅id : ∀ {n} (C : Ob[ n ]) →
@@ -228,26 +229,81 @@ module _ (M : Multicat o ℓ) where --  (E : Displayed Dist o ℓ) (lift-inert :
     id'                                                ∎[]
   module ↑!≅id {n} C = _≅[_]_ (↑!≅id {n} C)
 
+
+  -- ok so dist is weird and id ≡ id ∘ id def
+  -- but with how things are set up refl ≢ idl id
+  -- so we need some way to make a path hom[ idl id ] f = f for any f
+  -- and guess what? coh[] doesn't do this.
+
+  --un-idid :
+  --  {A : Ob[ n ]} {B : Ob[ n ]} {p : id ∘ id ≡ id}
+  --  {F : Hom[ id ∘ id ] A B} → hom[ p ] F ≡ F
+  --un-idid =  liberate _ 
+
   open _=>_
   bundle-func : ∀ {n} → Functor Cat[  Disc! (Fin n) , Fibre E 1 ] (Fibre E n) 
   bundle-func {n} .F₀ F = ↑ λ j → F · j
   bundle-func {n} .F₁ {F} {G} f =  vec→hom'' λ j → f · j
   bundle-func {n} .F-id {F} = multi≡id λ k → begin[]
     (vec→hom'' λ j → id') !![ k ]             ≡[]⟨ vec-idx'' _ k ⟩
-    ↑!≅vec.from' _ k ∘' id' ∘' ↑!≅vec.to' _ k ≡[]⟨ {! !} ⟩
+    ↑!≅vec.from' _ k ∘' id' ∘' ↑!≅vec.to' _ k ≡[]⟨ refl⟩∘'⟨ idl' _ ⟩ 
+    ↑!≅vec.from' _ k ∘' ↑!≅vec.to' _ k        ≡[]⟨ ↑!≅vec.invr' _ k ⟩
     id'                                       ∎[]
-  bundle-func {n} .F-∘ = {!!}
+  bundle-func {n} .F-∘ {A} {B} f g = hom-idextp λ k → begin[]
+    vec→hom'' (η $ f ∘nt g) !![ k ]                           ≡[]⟨ vec-idx'' (η $ f ∘nt g) k  ⟩
+    ↑!≅vec.from' _ k ∘' ⌜ hom[] $ (f · k) ∘' (g · k)⌝ ∘' ↑!≅vec.to' _ k  ≡[]⟨ apd! (liberate _)  ⟩
+    ↑!≅vec.from' _ k ∘' ((f · k) ∘' (g · k)) ∘' ↑!≅vec.to' _ k  ≡[ refl ]⟨ {! associativity !} ⟩
+    ↑!≅vec.from' _ k ∘' (f · k) ∘' (g · k) ∘' ↑!≅vec.to' _ k  ≡[]⟨ refl⟩∘'⟨ refl⟩∘'⟨ insertl[] _ (↑!≅vec.invl' _ k) ⟩
+    ↑!≅vec.from' _ k ∘' (f · k) ∘' ↑!≅vec.to' (apply B) k
+    ∘' ↑!≅vec.from' _ k ∘' (g · k) ∘' ↑!≅vec.to' _ k          ≡[ refl ]⟨ {! associativity !} ⟩
+    (↑!≅vec.from' _ k ∘' (f · k) ∘' ↑!≅vec.to' (apply B) k)
+    ∘' (↑!≅vec.from' _ k ∘' (g · k) ∘' ↑!≅vec.to' _ k)        ≡[]˘⟨ vec-idx'' _ k  ⟩∘'⟨ vec-idx'' _ k  ⟩
+    vec→hom'' (η f) !![ k ] ∘' vec→hom'' (η g) !![ k ]        ≡[]⟨ idextp-comp k ⟩ 
+    ⌜ vec→hom'' (η f) ∘' vec→hom'' (η g) ⌝ !![ k ]            ≡[]˘⟨ apd¡ (liberate _) ⟩
+    hom[ idl id ] (vec→hom'' (η f) ∘' vec→hom'' (η g)) !![ k ] ∎[]
+
+  --_ : ∀{n} {a : Ob[ n ]} {F : Hom[ id ∘ id ] a a} →  F ≡[ idr id ] F
+  --_ = cast[] {p = refl} {q = idr id}  refl
 
   private module _ where
     open _⊣_
     open _=>_
-    F⊣F⁻¹ : fibre-func ⊣ bundle-func 
+    F⊣F⁻¹ : ∀ {n} → fibre-func {n} ⊣ bundle-func 
     F⊣F⁻¹ .unit .η x = ↑!≅id.from' x  
-    F⊣F⁻¹ .unit .is-natural = {!!}
+    F⊣F⁻¹ .unit .is-natural A B f = {! !}
     F⊣F⁻¹ .counit .η C =  Disc-natural λ j → ↑!≅vec.to' (λ k → C · k) j 
-    F⊣F⁻¹ .counit .is-natural = {!↑!≅id !}
-    F⊣F⁻¹ .zig = {!!}
-    F⊣F⁻¹ .zag = {!!}
+    F⊣F⁻¹ .counit .is-natural A B f = ext λ k → {!!}
+    F⊣F⁻¹ .zig {A} = ext λ k →  from-pathp[] $ begin[] 
+      (↑!≅vec.to' (A ![_]) k ∘'
+      lift-ρ.universal' A k id-comm-sym
+       (vec→hom' (λ j → ↑!≅vec.from' (A ![_]) j) M![ k ]))
+      ≡[]⟨ refl⟩∘'⟨ lift-ρ.universalp A k id-comm-sym refl _ _ ⟩
+      ↑!≅vec.to' (A ![_]) k ∘'
+       (vec→hom' (λ j → ↑!≅vec.from' (A ![_]) j) !![ k ])
+      ≡[]⟨ refl⟩∘'⟨ vec-idx' _ _ ⟩
+      ↑!≅vec.to' (A ![_]) k ∘' ↑!≅vec.from' (A ![_]) k
+      ≡[]⟨ ↑!≅vec.invl' _ k ⟩
+      id' ∎[]
+    F⊣F⁻¹ .zag {A} = multi≡id λ k → begin[]
+      hom[ _ ] (vec→hom'' (λ j → ↑!≅vec.to' (F₀ A) j)
+      ∘' vec→hom' (λ j → ↑!≅vec.from' (_![_] (↑ (F₀ A))) j))
+       !![ k ]
+        ≡[ refl ]⟨ {!!} ⟩
+      (vec→hom'' (λ j → ↑!≅vec.to' (F₀ A) j)
+      ∘' vec→hom' (λ j → ↑!≅vec.from' (_![_] (↑ (F₀ A))) j))
+       !![ k ]
+         ≡[ refl ]⟨ {!!} ⟩
+      vec→hom'' (λ j → ↑!≅vec.to' (F₀ A) j) !![ k ]
+      ∘'
+      (vec→hom' (λ j → ↑!≅vec.from' (_![_] (↑ (F₀ A))) j) !![ k ])
+         ≡[]⟨  vec-idx'' (λ j → ↑!≅vec.to' (apply A) j ) k
+         ⟩∘'⟨ vec-idx'  _ k  ⟩
+      (↑!≅vec.from' _ k ∘' ↑!≅vec.to' (apply A) k ∘' ↑!≅vec.to' _ k) ∘'
+       ↑!≅vec.from' ((↑ (F₀ A)) ![_]) k 
+         ≡[]⟨ cancell[] _ (↑!≅vec.invr' _ k) ⟩∘'⟨refl ⟩
+      ↑!≅vec.to' _ k ∘' ↑!≅vec.from' _ k 
+         ≡[]⟨ ↑!≅vec.invl' _ k  ⟩
+      id' ∎[]
 
 
 module _ (E : Displayed Dist o ℓ) (lift-inert : Coc.Cocartesian-lifts-of E Inert) (is-cat : is-category-displayed E) (M N : Multicat-over E lift-inert) where

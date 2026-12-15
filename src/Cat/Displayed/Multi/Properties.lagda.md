@@ -68,59 +68,6 @@ module _ (M : Multicat o ℓ) where --  (E : Displayed Dist o ℓ) (lift-inert :
   module Fibre = FR E
   open CR Dist
 
-  -- basically ℰ[n]=>ℰ[1]^n, iff it's an iso we have univalence
-  open Equivalence
-  open Functor
-  open Cocartesian-lift
-  fibre-func : ∀ {n} → Functor (Fibre E n) Cat[  Disc! (Fin n) , Fibre E 1 ]
-  fibre-func {n} .F₀ o = Disc-diagram λ i → o ![ i ]
-  fibre-func {n} .F₁ {v} {w} f = Disc-natural λ i → lift-ρ.universal' v i Dist.id-comm-sym $ f M![ i ]
-  fibre-func {n} .F-id {v} = ext λ i → begin[]
-    (lift-ρ.universal' v i Dist.id-comm-sym $ E.id' M![ i ])
-      ≡[]⟨⟩
-    (lift-ρ.universal' v i Dist.id-comm-sym $ lift-ρ.lifting v i E.∘' E.id')
-      ≡[]⟨ lift-ρ.uniquep v i Dist.id-comm-sym refl Dist.id-comm-sym E.id' id-comm' ⟩
-    E.id'
-      ∎[]
-  fibre-func .F-∘ {x} {y} {z} f' g' = ext λ i → begin[]
-    lift-ρ.universal' x i id-comm-sym ((hom[ idl id ] $ f' ∘' g') M![ i ])
-      ≡[]˘⟨ lift-ρ.uniquep x i id-comm-sym refl _ _ $ begin[]
-        lift-ρ.universal' x i id-comm-sym (hom[ idl id ] (f' E.∘' g') M![ i ])
-        ∘' lift-ρ.lifting x i
-          ≡[]⟨ lift-ρ.commutesp x i id-comm-sym (hom[ idl id ] (f' E.∘' g') M![ i ]) ⟩
-        hom[ idl id ] (f' E.∘' g') M![ i ]
-          ≡[]˘⟨ refl⟩∘'⟨ coh[ idl id ] (f' E.∘' g') ⟩
-        (f' E.∘' g') M![ i ]
-          ∎[]
-      ⟩
-    lift-ρ.universal' x i (idl _ ∙ intror (idl id)) ((f' ∘' g') M![ i ])
-      ≡[]⟨ lift-ρ.uniquep x i (eliml (idl id) ∙ intror (idl id)) (idl id) (idl _ ∙ intror (idl id)) _ $ begin[]
-        (lift-ρ.universal' y i id-comm-sym (f' M![ i ]) ∘'
-        lift-ρ.universal' x i id-comm-sym (g' M![ i ])) ∘'
-        lift-ρ.lifting x i
-          ≡[]˘⟨ assoc' _ _ _ ⟩
-        lift-ρ.universal' y i id-comm-sym (f' M![ i ]) ∘'
-        lift-ρ.universal' x i id-comm-sym (g' M![ i ]) ∘'
-        lift-ρ.lifting x i
-          ≡[]⟨ refl⟩∘'⟨ lift-ρ.commutesp x i id-comm-sym (g' M![ i ]) ⟩
-        lift-ρ.universal' y i id-comm-sym (f' M![ i ]) ∘' g' M![ i ]
-          ≡[]⟨⟩
-        lift-ρ.universal' y i id-comm-sym (f' M![ i ]) ∘' (lift-ρ.lifting y i ∘' g')
-          ≡[]⟨ assoc' _ _ _ ⟩
-        (lift-ρ.universal' y i id-comm-sym (f' M![ i ]) ∘' lift-ρ.lifting y i) ∘' g'
-          ≡[]⟨ lift-ρ.commutesp y i id-comm-sym (f' M![ i ]) ⟩∘'⟨refl ⟩
-        (f' M![ i ]) ∘' g'
-          ≡[]˘⟨ assoc' _ _ _ ⟩
-        (f' ∘' g') M![ i ]
-          ∎[]
-      ⟩
-    lift-ρ.universal' y i Dist.id-comm-sym (f' M![ i ]) ∘'
-    lift-ρ.universal' x i Dist.id-comm-sym (g' M![ i ])
-      ≡[]⟨ coh[ Dist.idr _ ] _ ⟩
-    (hom[ Dist.idr _ ] $
-      lift-ρ.universal' y i Dist.id-comm-sym (f' M![ i ]) ∘'
-      lift-ρ.universal' x i Dist.id-comm-sym (g' M![ i ]))
-      ∎[]
 
   hom-extp : {f g : ⟨ m ⟩→⟨ n ⟩} {p : f ≡ g} →
     {A : Ob[ m ]} {B : Ob[ n ]} {F : Hom[ f ] A B} {G : Hom[ g ] A B}
@@ -207,6 +154,25 @@ module _ (M : Multicat o ℓ) where --  (E : Displayed Dist o ℓ) (lift-inert :
     → (fs : (i : Fin n) → Hom[ id ] (A[ i ]) (B[ i ]))
     → ∀ k → (vec→hom'' fs) !![ k ] ≡ ↑!≅vec.from' B[_] k ∘' fs k ∘' ↑!≅vec.to' A[_] k
   vec-idx'' fs k = vec-idx' _ k
+  -- basically ℰ[n]=>ℰ[1]^n, iff it's an iso we have univalence
+  --open Equivalence
+  open Functor
+  open Cocartesian-lift
+  fibre-func : ∀ {n} → Functor (Fibre E n) Cat[  Disc! (Fin n) , Fibre E 1 ]
+  fibre-func {n} .F₀ o = Disc-diagram λ i → o ![ i ]
+  fibre-func {n} .F₁ {v} {w} f = Disc-natural λ i → f !![ i ]
+  fibre-func {n} .F-id {v} = ext λ i → begin[]
+    (lift-ρ.universal' v i (idl _) $ E.id' M![ i ])
+      ≡[]⟨⟩
+    (lift-ρ.universal' v i (idl _) $ lift-ρ.lifting v i E.∘' E.id')
+      ≡[]⟨ lift-ρ.uniquep v i (idl _) refl (idl _) E.id' id-comm' ⟩
+    E.id'
+      ∎[]
+  fibre-func .F-∘ {x} {y} {z} f' g' = ext λ i → begin[] -- {!sym (idextp-comp i !} ∙ sym (liberate (idl id))
+      (hom[] (f' ∘' g')) !![ i ]       ≡[]⟨ ap _!![ i ] (liberate _)  ⟩
+      (f' ∘' g') !![ i ]               ≡[]˘⟨ idextp-comp i ⟩
+      f' !![ i ] ∘' g' !![ i ]         ≡[]˘⟨ liberate _ ⟩
+      hom[] (f' !![ i ] ∘' g' !![ i ]) ∎[]
 
   open Inverses[_]
   ↑!≅id : ∀ {n} (C : Ob[ n ]) →
@@ -270,32 +236,48 @@ module _ (M : Multicat o ℓ) where --  (E : Displayed Dist o ℓ) (lift-inert :
     open _=>_
     F⊣F⁻¹ : ∀ {n} → fibre-func {n} ⊣ bundle-func 
     F⊣F⁻¹ .unit .η x = ↑!≅id.from' x  
-    F⊣F⁻¹ .unit .is-natural A B f = {! !}
+    F⊣F⁻¹ .unit .is-natural A B f = from-to-pathp[] $ cast[] $ hom-idextp λ k → begin[]
+      (vec→hom' (λ k → ↑!≅vec.from' (B ![_]) k) ∘' f) !![ k ]
+      ≡[]˘⟨ idextp-comp k ⟩
+      vec→hom' (λ k → ↑!≅vec.from' (B ![_]) k) !![ k ]  ∘' f !![ k ]
+      ≡[]⟨ vec-idx' _ k ⟩∘'⟨refl ⟩
+      ↑!≅vec.from' (B ![_]) k ∘' f !![ k ]
+      ≡[]⟨ insertr[] _ (↑!≅vec.invl' _ k) ∙[] ((symP $ assoc' _ _ _) ⟩∘'⟨refl) ⟩
+      (↑!≅vec.from' (B ![_]) k ∘' f !![ k ] ∘' ↑!≅vec.to' (A ![_]) k) ∘' ↑!≅vec.from' (A ![_]) k
+      ≡[]˘⟨ vec-idx'' _ k ⟩∘'⟨refl ⟩
+      (vec→hom'' λ j → f !![ j ]) !![ k ] ∘' ↑!≅vec.from' (A ![_]) k
+      ≡[]˘⟨ refl⟩∘'⟨ vec-idx' _ k ⟩
+      (vec→hom'' λ j → f !![ j ]) !![ k ] ∘' vec→hom' (λ k → ↑!≅vec.from' (A ![_]) k) !![ k ]
+      ≡[]⟨ idextp-comp k ⟩
+      ((vec→hom'' λ j → f !![ j ]) ∘' vec→hom' (λ k → ↑!≅vec.from' (A ![_]) k)) !![ k ]
+      ∎[]
     F⊣F⁻¹ .counit .η C =  Disc-natural λ j → ↑!≅vec.to' (λ k → C · k) j 
-    F⊣F⁻¹ .counit .is-natural A B f = ext λ k → {!!}
+    F⊣F⁻¹ .counit .is-natural A B f = ext λ k → from-to-pathp[] $ begin[]
+      ↑!≅vec.to' (B .F₀) k ∘' (vec→hom'' λ j → f · j) !![ k ]
+      ≡[]⟨ refl⟩∘'⟨ vec-idx'' _ k ⟩
+      ↑!≅vec.to' (B .F₀) k ∘' ↑!≅vec.from' (B .F₀) k ∘' f · k ∘' ↑!≅vec.to' (A .F₀) k
+      ≡[]⟨  cancell[] _ (↑!≅vec.invl' _ k)  ⟩
+      f · k ∘' ↑!≅vec.to' (A .F₀) k
+      ∎[]
     F⊣F⁻¹ .zig {A} = ext λ k →  from-pathp[] $ begin[] 
-      (↑!≅vec.to' (A ![_]) k ∘'
-      lift-ρ.universal' A k id-comm-sym
-       (vec→hom' (λ j → ↑!≅vec.from' (A ![_]) j) M![ k ]))
-      ≡[]⟨ refl⟩∘'⟨ lift-ρ.universalp A k id-comm-sym refl _ _ ⟩
       ↑!≅vec.to' (A ![_]) k ∘'
        (vec→hom' (λ j → ↑!≅vec.from' (A ![_]) j) !![ k ])
-      ≡[]⟨ refl⟩∘'⟨ vec-idx' _ _ ⟩
+      ≡[]⟨ refl⟩∘'⟨ vec-idx' _ k ⟩
       ↑!≅vec.to' (A ![_]) k ∘' ↑!≅vec.from' (A ![_]) k
       ≡[]⟨ ↑!≅vec.invl' _ k ⟩
       id' ∎[]
     F⊣F⁻¹ .zag {A} = multi≡id λ k → begin[]
-      hom[ _ ] (vec→hom'' (λ j → ↑!≅vec.to' (F₀ A) j)
+      hom[] (vec→hom'' (λ j → ↑!≅vec.to' (F₀ A) j)
       ∘' vec→hom' (λ j → ↑!≅vec.from' (_![_] (↑ (F₀ A))) j))
        !![ k ]
-        ≡[ refl ]⟨ {!!} ⟩
+        ≡[]⟨ ap _!![ k ] (liberate _) ⟩
       (vec→hom'' (λ j → ↑!≅vec.to' (F₀ A) j)
       ∘' vec→hom' (λ j → ↑!≅vec.from' (_![_] (↑ (F₀ A))) j))
        !![ k ]
-         ≡[ refl ]⟨ {!!} ⟩
+         ≡[]˘⟨ idextp-comp k ⟩
       vec→hom'' (λ j → ↑!≅vec.to' (F₀ A) j) !![ k ]
       ∘'
-      (vec→hom' (λ j → ↑!≅vec.from' (_![_] (↑ (F₀ A))) j) !![ k ])
+      vec→hom' (λ j → ↑!≅vec.from' (_![_] (↑ (F₀ A))) j) !![ k ]
          ≡[]⟨  vec-idx'' (λ j → ↑!≅vec.to' (apply A) j ) k
          ⟩∘'⟨ vec-idx'  _ k  ⟩
       (↑!≅vec.from' _ k ∘' ↑!≅vec.to' (apply A) k ∘' ↑!≅vec.to' _ k) ∘'
@@ -305,6 +287,12 @@ module _ (M : Multicat o ℓ) where --  (E : Displayed Dist o ℓ) (lift-inert :
          ≡[]⟨ ↑!≅vec.invl' _ k  ⟩
       id' ∎[]
 
+
+    open adjunction-is-equivalence
+    has-is-equivalence : adjunction-is-equivalence F⊣F⁻¹
+    -- we have is-invertible[ id ] but want is-invertible *on the fibre* what a shame
+    has-is-equivalence .unit-iso x = {!iso[]→invertible[] (↑!≅id x Iso[]⁻¹) !}
+    has-is-equivalence .counit-iso x = {!!}
 
 module _ (E : Displayed Dist o ℓ) (lift-inert : Coc.Cocartesian-lifts-of E Inert) (is-cat : is-category-displayed E) (M N : Multicat-over E lift-inert) where
   open DR E

@@ -62,6 +62,7 @@ module _ {a b x y} {f g : B.Hom a b} {p : f ≡ g} {f' : E.Hom[ f ] x y} {g' : E
   to-pathp[] : hom[ p ] f' ≡ g' → f' ≡[ p ] g'
   to-pathp[] p = to-pathp (sym (hom[]-is-subst _ _) ∙ p)
 
+
   from-pathp[]⁻ : f' ≡[ p ] g' → f' ≡ hom[ sym p ] g'
   from-pathp[]⁻ p' = from-pathp⁻ p' ∙ sym (hom[]-is-subst _ _)
 
@@ -251,6 +252,12 @@ weave
 weave p p' q s =
     reindex p (p' ∙ q)
   ∙ kill₁ p' q s
+
+-- weave with two arguments instead of 3, for easier inference
+from-to-pathp[]
+  : ∀ {a b x y} {f g h : B.Hom a b} {p : f ≡ g} {q : g ≡ h} {f' : E.Hom[ f ] x y} {h' : E.Hom[ h ] x y}
+  → f' ≡[ p ∙ q ] h' → hom[ p ] f' ≡ hom[ sym q ] h'
+from-to-pathp[] {p = p} {q} {f'} {h'} p' =  weave p (p ∙ q) (sym q) p' 
 
 split
   : ∀ {a b c} {f f₁ : B.Hom b c} {g g₁ : B.Hom a b} {a' b' c'}

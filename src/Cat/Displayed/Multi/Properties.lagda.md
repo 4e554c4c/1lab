@@ -175,7 +175,7 @@ module _ (M : Multicat o ℓ) where --  (E : Displayed Dist o ℓ) (lift-inert :
         ∎[]
     ⟩
     (lift-ρ.universal' A k (idl _) $ (F ∘' G) M![ k ])
-    ≡[ refl ]⟨ {!!} ⟩
+    ≡[]⟨⟩
     (F ∘' G) !![ k ]
     ∎[]
 
@@ -252,10 +252,10 @@ module _ (M : Multicat o ℓ) where --  (E : Displayed Dist o ℓ) (lift-inert :
   bundle-func {n} .F-∘ {A} {B} f g = hom-idextp λ k → begin[]
     vec→hom'' (η $ f ∘nt g) !![ k ]                           ≡[]⟨ vec-idx'' (η $ f ∘nt g) k  ⟩
     ↑!≅vec.from' _ k ∘' ⌜ hom[] $ (f · k) ∘' (g · k)⌝ ∘' ↑!≅vec.to' _ k  ≡[]⟨ apd! (liberate _)  ⟩
-    ↑!≅vec.from' _ k ∘' ((f · k) ∘' (g · k)) ∘' ↑!≅vec.to' _ k  ≡[ refl ]⟨ {! associativity !} ⟩
+    ↑!≅vec.from' _ k ∘' ((f · k) ∘' (g · k)) ∘' ↑!≅vec.to' _ k  ≡[]⟨ refl⟩∘'⟨ symP (assoc' _ _ _)  ⟩
     ↑!≅vec.from' _ k ∘' (f · k) ∘' (g · k) ∘' ↑!≅vec.to' _ k  ≡[]⟨ refl⟩∘'⟨ refl⟩∘'⟨ insertl[] _ (↑!≅vec.invl' _ k) ⟩
     ↑!≅vec.from' _ k ∘' (f · k) ∘' ↑!≅vec.to' (apply B) k
-    ∘' ↑!≅vec.from' _ k ∘' (g · k) ∘' ↑!≅vec.to' _ k          ≡[ refl ]⟨ {! associativity !} ⟩
+    ∘' ↑!≅vec.from' _ k ∘' (g · k) ∘' ↑!≅vec.to' _ k          ≡[ refl ]⟨ pushr' _ (assoc' _ _ _) ⟩
     (↑!≅vec.from' _ k ∘' (f · k) ∘' ↑!≅vec.to' (apply B) k)
     ∘' (↑!≅vec.from' _ k ∘' (g · k) ∘' ↑!≅vec.to' _ k)        ≡[]˘⟨ vec-idx'' _ k  ⟩∘'⟨ vec-idx'' _ k  ⟩
     vec→hom'' (η f) !![ k ] ∘' vec→hom'' (η g) !![ k ]        ≡[]⟨ idextp-comp k ⟩ 
